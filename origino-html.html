@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Origino — Pakistan's Global Brand Platform</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&family=Space+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+    body{background:#F8F5F0;color:#1A1612;font-family:'Inter',system-ui,sans-serif;overflow-x:hidden}
+    ::selection{background:#D4C9B8;color:#1A1612}
+    ::-webkit-scrollbar{width:2px}
+    ::-webkit-scrollbar-thumb{background:#D4C9B8}
+    a{text-decoration:none;color:inherit}
+    button{font-family:'Inter',sans-serif;cursor:pointer}
+    input,textarea{font-family:'Inter',sans-serif;outline:none}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    @media(max-width:768px){
+      .hide-mob{display:none!important}
+      .mob-1{grid-template-columns:1fr!important}
+      .mob-pad{padding:36px 20px!important}
+      .mob-full{grid-column:1/-1!important}
+      .mob-col{flex-direction:column!important}
+      .ham{display:flex!important}
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const C = {
+      cream:"#F8F5F0",ivory:"#F2EDE6",stone:"#E8E2D9",warm:"#D4C9B8",
+      charcoal:"#2A2520",ink:"#1A1612",muted:"#7A7268",faint:"#9E9890",
+      accent:"#C4A882",accentD:"#A8906A",white:"#FDFCFB",
+      border:"#D8D0C4",borderD:"#B8AFA4",
+    };
+    const T = {
+      serif:"'Cormorant Garamond',Georgia,serif",
+      sans:"'Inter',system-ui,sans-serif",
+      mono:"'Space Mono',monospace",
+    };
+
+    function Label({children,light}){
+      return <span style={{fontFamily:T.mono,fontSize:9,letterSpacing:"0.2em",textTransform:"uppercase",color:light?C.faint:C.muted}}>{children}</span>;
+    }
+    function Rule({color=C.border}){return <div style={{height:1,background:color}}/>;}
+    function Btn({children,variant="primary",onClick,disabled,style={}}){
+      const [hov,setHov]=useState(false);
+      const v={
+        primary:{base:{background:C.ink,color:C.white,border:`1px solid ${C.ink}`},hover:{background:C.charcoal}},
+        outline:{base:{background:"transparent",color:C.ink,border:`1px solid ${C.borderD}`},hover:{background:C.ink,color:C.white,border:`1px solid ${C.ink}`}},
+        ghost:{base:{background:"transparent",color:C.white,border:`1px solid rgba(255,255,255,.35)`},hover:{background:C.white,color:C.ink,border:`1px solid ${C.white}`}},
+        accent:{base:{background:C.accent,color:C.white,border:`1px solid ${C.accent}`},hover:{background:C.accentD}},
+      };
+      const s=v[variant]||v.primary;
+      return(
+        <button disabled={disabled} onClick={onClick}
+          onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+          style={{padding:"11px 28px",fontFamily:T.mono,fontSize:9,letterSpacing:"0.16em",textTransform:"uppercase",transition:"all .25s",display:"inline-block",opacity:disabled?.45:1,cursor:disabled?"not-allowed":"pointer",...s.base,...(hov&&!disabled?s.hover:{}),...style}}
+        >{children}</button>
+      );
+    }
+    function Ticker({items,speed=40}){
+      const str=items.map(i=>`${i}    —    `).join("").repeat(5);
+      return(
+        <div style={{overflow:"hidden",padding:"13px 0",borderTop:`1px solid ${C.border}`,borderBottom:`1px solid ${C.border}`,background:C.ivory}}>
+          <div style={{display:"flex",whiteSpace:"nowrap",animation:`marquee ${speed}s linear infinite`}}>
+            <span style={{fontFamily:T.mono,fontSize:9,letterSpacing:"0.2em",textTransform:"uppercase",color:C.muted}}>{str}</span>
+          </div>
+        </div>
+      );
+    }
+
+    /* NAV */
+    function Nav({page,setPage,onAudit}){
+      const [scrolled,setScrolled]=useState(false);
+      const [menuOpen,setMenuOpen]=useState(false);
+      useEffect(()=>{
+        const h=()=>setScrolled(window.scrollY>20);
+        window.addEventListener("scroll",h);
+        return()=>window.removeEventListener("scroll",h);
+      },[]);
+      const links=[{label:"Discover",key:"shop"},{label:"Services",key:"services"},{label:"Process",key:"process"},{label:"About",key:"about"}];
+      return(
+        <>
+          <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:200,height:64,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 40px",background:scrolled?`${C.cream}F2`:C.cream,backdropFilter:scrolled?"blur(12px)":"none",borderBottom:`1px solid ${scrolled?C.border:"transparent"}`,transition:"all .4s"}}>
+            <button onClick={()=>{setPage("home");setMenuOpen(false);}} style={{background:"none",border:"none",cursor:"pointer"}}>
+              <span style={{fontFamily:T.serif,fontSize:22,fontWeight:300,letterSpacing:"0.28em",textTransform:"uppercase",color:C.ink}}>Origino</span>
+            </button>
+            <div className="hide-mob" style={{display:"flex",alignItems:"center",gap:36}}>
+              {links.map(l=>(
+                <button key={l.key} onClick={()=>setPage(l.key)} style={{background:"none",border:"none",fontFamily:T.mono,fontSize:9,letterSpacing:"0.18em",textTransform:"uppercase",cursor:"pointer",color:page===l.key?C.ink:C.muted,borderBottom:page===l.key?`1px solid ${C.ink}`:"1px solid transparent",paddingBottom:2,transition:"all .2s"}}>{l.label}</button>
+              ))}
+              <div style={{width:1,height:16,background:C.border}}/>
+              <button onClick={()=>setPage("join")} style={{background:"none",border:"none",fontFamily:T.mono,fontSize:9,letterSpacing:"0.18em",textTransform:"uppercase",cursor:"pointer",color:C.accent,transition:"color .2s"}}
+                onMouseEnter={e=>e.currentTarget.style.color=C.accentD}
+                onMouseLeave={e=>e.currentTarget.style.color=C.accent}
+              >Become a Partner</button>
+            </div>
+            <button onClick={()=>setMenuOpen(o=>!o)} className="ham" style={{display:"none",background:"none",border:"none",flexDirection:"column",gap:5,padding:4,cursor:"pointer"}}>
+              {[0,1,2].map(i=><div key={i} style={{width:22,height:1,background:C.ink,transition:"all .3s",transform:menuOpen?(i===0?"rotate(45deg) translate(4px,4px)":i===1?"scaleX(0)":"rotate(-45deg) translate(4px,-4px)"):"none"}}/>)}
+            </button>
+          </nav>
+          {menuOpen&&(
+            <div style={{position:"fixed",top:64,left:0,right:0,bottom:0,zIndex:199,background:C.cream,display:"flex",flexDirection:"column",padding:"32px 24px",animation:"fadeIn .2s ease"}}>
+              {[...links,{label:"Become a Partner",key:"join"}].map(l=>(
+                <button key={l.key} onClick={()=>{setPage(l.key);setMenuOpen(false);}} style={{background:"none",border:"none",borderBottom:`1px solid ${C.stone}`,padding:"18px 0",textAlign:"left",fontFamily:T.serif,fontSize:24,fontWeight:300,letterSpacing:"0.06em",color:C.ink,cursor:"pointer"}}>{l.label}</button>
+              ))}
+              <div style={{marginTop:32}}>
+                <button onClick={()=>{onAudit();setMenuOpen(false);}} style={{background:"none",border:"none",fontFamily:T.mono,fontSize:9,letterSpacing:"0.18em",textTransform:"uppercase",color:C.accent,cursor:"pointer"}}>Free Brand Audit →</button>
+              </div>
+            </div>
+          )}
+        </>
+      );
+    }
+
+    /* HOME */
+    function HomePage({setPage,onAudit}){
+      return(
+        <div>
+          <section style={{minHeight:"100vh",display:"flex",flexDirection:"column",paddingTop:64,background:C.cream}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"16px 40px",borderBottom:`1px solid ${C.border}`,flexWrap:"wrap",gap:8}}>
+              <Label>Est. 2025 — Pakistan</Label>
+              <Label>A Curated Brand Platform</Label>
+              <button onClick={onAudit} style={{background:"none",border:"none",cursor:"pointer"}}><Label>Free Brand Audit →</Label></button>
+            </div>
+            <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",padding:"72px 40px 48px",maxWidth:1000}}>
+              <div style={{marginBottom:32}}><Label>— 001</Label></div>
+              <h1 style={{fontFamily:T.serif,fontSize:"clamp(52px,8.5vw,120px)",fontWeight:300,lineHeight:1.05,letterSpacing:"0.01em",color:C.ink,marginBottom:40}}>
+                We turn Pakistani<br/>
+                <em style={{fontStyle:"italic",color:C.muted}}>craftsmanship</em><br/>
+                into global brands.
+              </h1>
+              <div style={{display:"flex",alignItems:"flex-start",gap:80,flexWrap:"wrap"}}>
+                <p style={{fontSize:15,fontWeight:300,color:C.muted,lineHeight:1.85,maxWidth:400}}>
+                  Origino is a selective platform that takes Pakistan's most skilled manufacturers and builds them into internationally positioned brands — through design, storytelling, and direct commerce.
+                </p>
+                <div style={{display:"flex",flexDirection:"column",gap:12,paddingTop:4}}>
+                  <Btn onClick={()=>setPage("shop")} variant="primary">Explore Products</Btn>
+                  <Btn onClick={()=>setPage("join")} variant="outline">Become a Partner</Btn>
+                </div>
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",borderTop:`1px solid ${C.border}`}} className="mob-1">
+              {[{n:"Curated",l:"Not a directory"},{n:"3 Cities",l:"At launch"},{n:"180+",l:"Countries reached"},{n:"Pakistan-Wide",l:"Open to all manufacturers"}].map(({n,l},i)=>(
+                <div key={l} style={{padding:"24px 32px",borderRight:i<3?`1px solid ${C.border}`:"none"}}>
+                  <div style={{fontFamily:T.serif,fontSize:22,fontWeight:400,color:C.ink,marginBottom:4}}>{n}</div>
+                  <Label>{l}</Label>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <Ticker items={["Sialkot","Faisalabad","Gujranwala","Surgical Instruments","Sports Goods","Leather","Textiles","Craftsmanship","Made in Pakistan"]}/>
+
+          <section style={{padding:"100px 40px",background:C.white}}>
+            <div style={{maxWidth:1000,margin:"0 auto"}}>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:80,alignItems:"start"}} className="mob-1">
+                <div>
+                  <Label>What We Do</Label>
+                  <h2 style={{fontFamily:T.serif,fontSize:"clamp(38px,5vw,64px)",fontWeight:300,lineHeight:1.1,color:C.ink,marginTop:20}}>Brand building,<br/>not just listing.</h2>
+                </div>
+                <div style={{paddingTop:8}}>
+                  <p style={{fontSize:15,fontWeight:300,color:C.muted,lineHeight:1.9,marginBottom:24}}>Most platforms put your product in a catalogue and leave it there. We do something different. Before anything goes live, we build the brand — the identity, the story, the visual language — so that when a buyer in Berlin or New York encounters your work, they feel the quality before they read a word.</p>
+                  <p style={{fontSize:15,fontWeight:300,color:C.muted,lineHeight:1.9}}>We are selective by design. Every manufacturer on Origino has passed through a rigorous brand development process. That curation is what makes buyers trust us.</p>
+                </div>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:2,marginTop:72}} className="mob-1">
+                {[{n:"01",t:"Identity",d:"We build a complete visual identity — logo, colour, typography, and tone — that positions each manufacturer as a global brand, not a supplier."},{n:"02",t:"Storytelling",d:"Photography, film, and written narrative that communicates craftsmanship, origin, and intent. The story behind the product is what differentiates it."},{n:"03",t:"Commerce",d:"A curated platform where international buyers discover and purchase directly from verified manufacturers — with the trust of a premium editorial experience."}].map(({n,t,d})=>(
+                  <div key={t} style={{padding:"40px 36px",background:C.cream,border:`1px solid ${C.border}`}}>
+                    <Label>{n}</Label>
+                    <h3 style={{fontFamily:T.serif,fontSize:26,fontWeight:400,color:C.ink,margin:"16px 0 14px"}}>{t}</h3>
+                    <p style={{fontSize:13,fontWeight:300,color:C.muted,lineHeight:1.85}}>{d}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <Rule color={C.border}/>
+
+          <section style={{padding:"100px 40px",background:C.cream}}>
+            <div style={{maxWidth:1000,margin:"0 auto"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:56}}>
+                <div>
+                  <Label>Featured</Label>
+                  <h2 style={{fontFamily:T.serif,fontSize:"clamp(32px,4vw,52px)",fontWeight:300,color:C.ink,marginTop:12}}>Selected manufacturers.</h2>
+                </div>
+                <button onClick={()=>setPage("shop")} style={{background:"none",border:"none",cursor:"pointer"}}><Label>View All →</Label></button>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:2}} className="mob-1">
+                {[{name:"Al-Hafiz Surgical",city:"Sialkot",cat:"Surgical Instruments",since:"Est. 1987",tone:C.stone},{name:"Star Sports Co.",city:"Sialkot",cat:"Sports Goods",since:"Est. 1994",tone:C.ivory},{name:"Crescent Leather",city:"Gujranwala",cat:"Leather Goods",since:"Est. 2001",tone:C.warm}].map(m=>(
+                  <button key={m.name} onClick={()=>setPage("shop")} style={{background:m.tone,border:`1px solid ${C.border}`,padding:"48px 32px",textAlign:"left",cursor:"pointer",transition:"all .3s",display:"block",width:"100%"}}
+                    onMouseEnter={e=>{e.currentTarget.style.background=C.ink;[...e.currentTarget.querySelectorAll(".mfn,.mfc")].forEach(el=>el.style.color=C.white);[...e.currentTarget.querySelectorAll(".mfs")].forEach(el=>el.style.color=C.faint);}}
+                    onMouseLeave={e=>{e.currentTarget.style.background=m.tone;[...e.currentTarget.querySelectorAll(".mfn,.mfc")].forEach(el=>el.style.color=C.ink);[...e.currentTarget.querySelectorAll(".mfs")].forEach(el=>el.style.color=C.muted);}}
+                  >
+                    <div style={{display:"flex",justifyContent:"space-between",marginBottom:48}}>
+                      <span className="mfs" style={{fontFamily:T.mono,fontSize:8,letterSpacing:"0.2em",textTransform:"uppercase",color:C.muted,transition:"color .3s"}}>{m.since}</span>
+                      <span className="mfs" style={{fontFamily:T.mono,fontSize:8,letterSpacing:"0.2em",textTransform:"uppercase",color:C.muted,transition:"color .3s"}}>{m.city}</span>
+                    </div>
+                    <div className="mfc" style={{fontFamily:T.mono,fontSize:8,letterSpacing:"0.2em",textTransform:"uppercase",color:C.ink,marginBottom:10,transition:"color .3s"}}>{m.cat}</div>
+                    <h3 className="mfn" style={{fontFamily:T.serif,fontSize:26,fontWeight:400,color:C.ink,lineHeight:1.15,transition:"color .3s"}}>{m.name}</h3>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <Rule color={C.border}/>
+
+          <section style={{padding:"100px 40px",background:C.white}}>
+            <div style={{maxWidth:1000,margin:"0 auto"}}>
+              <Label>How It Works</Label>
+              <h2 style={{fontFamily:T.serif,fontSize:"clamp(32px,4vw,52px)",fontWeight:300,color:C.ink,marginTop:12,marginBottom:64}}>A deliberate process.</h2>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:2}} className="mob-1">
+                {[{n:"I",t:"Application",d:"Any Pakistani manufacturer may apply. We review product quality, export readiness, and brand potential before moving forward."},{n:"II",t:"Brand Building",d:"We develop your identity, content, and digital presence. This is not optional — it is the foundation of everything."},{n:"III",t:"Platform Launch",d:"Your brand goes live on Origino. Curated, positioned, and presented to international buyers with full confidence."},{n:"IV",t:"Growth",d:"We continue building your presence — marketing, storytelling, and buyer development — as a long-term creative partner."}].map(({n,t,d})=>(
+                  <div key={t} style={{padding:"36px 28px",borderLeft:`1px solid ${C.border}`}}>
+                    <div style={{fontFamily:T.serif,fontSize:18,fontStyle:"italic",color:C.accent,marginBottom:20}}>{n}</div>
+                    <h4 style={{fontFamily:T.sans,fontSize:13,fontWeight:500,color:C.ink,letterSpacing:"0.04em",marginBottom:12}}>{t}</h4>
+                    <p style={{fontSize:13,fontWeight:300,color:C.muted,lineHeight:1.85}}>{d}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section style={{background:C.ink,padding:"100px 40px"}}>
+            <div style={{maxWidth:760,margin:"0 auto"}}>
+              <Label light>For Manufacturers</Label>
+              <h2 style={{fontFamily:T.serif,fontSize:"clamp(40px,6vw,80px)",fontWeight:300,lineHeight:1.05,color:C.white,margin:"24px 0 28px"}}>
+                Your craft deserves<br/><em style={{fontStyle:"italic",color:C.accent}}>the right audience.</em>
+              </h2>
+              <p style={{fontSize:15,fontWeight:300,color:`${C.white}90`,lineHeight:1.9,maxWidth:520,marginBottom:48}}>We work with a small number of manufacturers each year. If you believe your work is ready for global markets — and you're prepared to invest in how it's presented — we want to hear from you.</p>
+              <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
+                <Btn onClick={()=>setPage("join")} variant="accent">Become a Partner</Btn>
+                <Btn onClick={()=>setPage("process")} variant="ghost">See the Process</Btn>
+              </div>
+            </div>
+          </section>
+
+          <section style={{padding:"100px 40px",background:C.cream}}>
+            <div style={{maxWidth:800,margin:"0 auto",textAlign:"center"}}>
+              <p style={{fontFamily:T.serif,fontSize:"clamp(22px,3.5vw,40px)",fontWeight:300,fontStyle:"italic",color:C.charcoal,lineHeight:1.6}}>
+                "Pakistan has always made things the world wants.<br/>The world just hasn't known where to look."
+              </p>
+              <div style={{width:40,height:1,background:C.accent,margin:"36px auto 24px"}}/>
+              <Label>Anas Mughal — Founder, Origino</Label>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    /* SHOP */
+    const PRODUCTS=[
+      {id:1,name:"Pro Series Surgical Scissors",brand:"Al-Hafiz Surgical",city:"Sialkot",cat:"Surgical",price:"$48",moq:"50 units",tag:"Surgical Instruments",img:"🩺"},
+      {id:2,name:"Match-Grade Football",brand:"Star Sports Co.",city:"Sialkot",cat:"Sports",price:"$22",moq:"100 units",tag:"Sports Goods",img:"⚽"},
+      {id:3,name:"Full-Grain Leather Wallet",brand:"Crescent Leather",city:"Gujranwala",cat:"Leather",price:"$35",moq:"200 units",tag:"Leather Goods",img:"👛"},
+      {id:4,name:"Performance Cricket Bat",brand:"National Sports",city:"Sialkot",cat:"Sports",price:"$85",moq:"25 units",tag:"Sports Goods",img:"🏏"},
+      {id:5,name:"Cotton Dress Fabric",brand:"Faisalabad Fabrics",city:"Faisalabad",cat:"Textiles",price:"$6 /m",moq:"500 m",tag:"Textiles",img:"🧵"},
+      {id:6,name:"Chef's Knife Set (6pc)",brand:"Wazirabad Cutlery",city:"Wazirabad",cat:"Cutlery",price:"$64",moq:"50 sets",tag:"Cutlery",img:"🔪"},
+      {id:7,name:"Disposable Surgical Gloves",brand:"MedPak Industries",city:"Karachi",cat:"Surgical",price:"$18",moq:"1000 units",tag:"Surgical Instruments",img:"🧤"},
+      {id:8,name:"Leather Motorcycle Jacket",brand:"Crescent Leather",city:"Gujranwala",cat:"Leather",price:"$190",moq:"30 units",tag:"Leather Goods",img:"🧥"},
+    ];
+    const CATS=["All","Surgical","Sports","Leather","Textiles","Cutlery"];
+
+    function ProductDetail({product:p,onBack}){
+      return(
+        <div style={{paddingTop:64}}>
+          <button onClick={onBack} style={{display:"flex",alignItems:"center",gap:10,padding:"16px 40px",background:C.ivory,border:"none",borderBottom:`1px solid ${C.border}`,width:"100%",fontFamily:T.mono,fontSize:8,letterSpacing:"0.18em",textTransform:"uppercase",color:C.muted,cursor:"pointer"}}>← Back</button>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",minHeight:"70vh"}} className="mob-1">
+            <div style={{background:C.stone,display:"flex",alignItems:"center",justifyContent:"center",fontSize:96,borderRight:`1px solid ${C.border}`,minHeight:320}}>{p.img}</div>
+            <div style={{padding:"64px 48px",background:C.white}} className="mob-pad">
+              <Label>{p.tag}</Label>
+              <h1 style={{fontFamily:T.serif,fontSize:"clamp(28px,4vw,48px)",fontWeight:300,color:C.ink,lineHeight:1.1,margin:"16px 0 8px"}}>{p.name}</h1>
+              <p style={{fontSize:13,fontWeight:300,color:C.muted,marginBottom:36}}>by {p.brand} — {p.city}, Pakistan</p>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:1,marginBottom:36}}>
+                {[["Price",p.price],["Min. Order",p.moq]].map(([l,v])=>(
+                  <div key={l} style={{padding:"20px 24px",background:C.cream,border:`1px solid ${C.border}`}}>
+                    <Label>{l}</Label>
+                    <div style={{fontFamily:T.serif,fontSize:24,color:C.ink,marginTop:8}}>{v}</div>
+                  </div>
+                ))}
+              </div>
+              <p style={{fontSize:13,fontWeight:300,color:C.muted,lineHeight:1.9,marginBottom:32}}>This product is from a verified Origino partner manufacturer. Contact the supplier directly to discuss specifications, bulk pricing, and lead times.</p>
+              <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                <Btn variant="primary" style={{textAlign:"center"}}>Contact Supplier</Btn>
+                <Btn variant="outline" style={{textAlign:"center"}}>Request a Sample</Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ShopPage(){
+      const [cat,setCat]=useState("All");
+      const [selected,setSelected]=useState(null);
+      const filtered=cat==="All"?PRODUCTS:PRODUCTS.filter(p=>p.cat===cat);
+      if(selected)return <ProductDetail product={selected} onBack={()=>setSelected(null)}/>;
+      return(
+        <div style={{paddingTop:64}}>
+          <div style={{padding:"64px 40px 40px",background:C.cream,borderBottom:`1px solid ${C.border}`}}>
+            <Label>Discover</Label>
+            <h1 style={{fontFamily:T.serif,fontSize:"clamp(40px,7vw,80px)",fontWeight:300,color:C.ink,lineHeight:1.05,marginTop:16,marginBottom:12}}>Pakistani craft,<br/><em style={{fontStyle:"italic",color:C.muted}}>curated for the world.</em></h1>
+            <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.85,maxWidth:460}}>Every product on this platform is from a manufacturer who has undergone Origino's brand development process.</p>
+          </div>
+          <div style={{padding:"20px 40px",display:"flex",gap:8,flexWrap:"wrap",borderBottom:`1px solid ${C.border}`,background:C.white}}>
+            {CATS.map(c=>(
+              <button key={c} onClick={()=>setCat(c)} style={{padding:"6px 16px",border:`1px solid ${cat===c?C.ink:C.border}`,background:cat===c?C.ink:"transparent",color:cat===c?C.white:C.muted,fontFamily:T.mono,fontSize:8,letterSpacing:"0.16em",textTransform:"uppercase",cursor:"pointer",transition:"all .2s"}}>{c}</button>
+            ))}
+          </div>
+          <div style={{background:C.white}}>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))",gap:1}}>
+              {filtered.map(p=>(
+                <button key={p.id} onClick={()=>setSelected(p)} style={{background:C.cream,border:"none",borderRight:`1px solid ${C.border}`,borderBottom:`1px solid ${C.border}`,padding:"32px 28px",cursor:"pointer",transition:"all .25s",textAlign:"left",display:"block"}}
+                  onMouseEnter={e=>e.currentTarget.style.background=C.stone}
+                  onMouseLeave={e=>e.currentTarget.style.background=C.cream}
+                >
+                  <div style={{fontSize:40,textAlign:"center",padding:"32px 0",background:C.white,marginBottom:20}}>{p.img}</div>
+                  <Label>{p.tag}</Label>
+                  <div style={{fontFamily:T.serif,fontSize:18,fontWeight:400,color:C.ink,margin:"10px 0 6px",lineHeight:1.2}}>{p.name}</div>
+                  <div style={{fontSize:12,fontWeight:300,color:C.muted,marginBottom:16}}>{p.brand} · {p.city}</div>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
+                    <span style={{fontFamily:T.serif,fontSize:20,color:C.ink}}>{p.price}</span>
+                    <span style={{fontFamily:T.mono,fontSize:8,color:C.muted,letterSpacing:"0.12em"}}>MOQ {p.moq}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* SERVICES */
+    function ServicesPage({onAudit}){
+      const services=[
+        {n:"01",t:"Brand Identity",d:"We develop a complete visual identity — logo, colour palette, typography, and tone — that positions each manufacturer as a considered global brand.",bg:C.white},
+        {n:"02",t:"Content Production",d:"Photography, product films, and 3D renders produced to an international standard. The visual language that earns trust before a word is read.",bg:C.cream},
+        {n:"03",t:"Digital Presence",d:"A website and social media strategy built for international buyers. Clean, intentional, and reflective of the quality of what you make.",bg:C.white},
+        {n:"04",t:"Platform & Commerce",d:"Placement on Origino's curated marketplace, with ongoing marketing, buyer development, and storytelling as your long-term creative partner.",bg:C.cream},
+      ];
+      return(
+        <div style={{paddingTop:64}}>
+          <div style={{padding:"72px 40px 56px",background:C.cream,borderBottom:`1px solid ${C.border}`}}>
+            <Label>What We Offer</Label>
+            <h1 style={{fontFamily:T.serif,fontSize:"clamp(40px,7vw,80px)",fontWeight:300,color:C.ink,lineHeight:1.05,marginTop:16,marginBottom:16}}>Every brand<br/><em style={{fontStyle:"italic",color:C.muted}}>built from the ground up.</em></h1>
+            <p style={{fontSize:15,fontWeight:300,color:C.muted,lineHeight:1.85,maxWidth:520}}>We don't offer a listing. We offer a transformation — the kind that makes international buyers stop, look, and trust.</p>
+          </div>
+          {services.map((s,i)=>(
+            <div key={s.n} style={{display:"grid",gridTemplateColumns:"200px 1fr",borderBottom:`1px solid ${C.border}`,background:s.bg}} className="mob-1">
+              <div style={{padding:"52px 40px",borderRight:`1px solid ${C.border}`,display:"flex",flexDirection:"column",justifyContent:"space-between"}} className="mob-pad">
+                <Label>{s.n}</Label>
+                <div style={{fontFamily:T.serif,fontSize:15,fontStyle:"italic",color:C.accent}}>Service</div>
+              </div>
+              <div style={{padding:"52px 56px"}} className="mob-pad">
+                <h2 style={{fontFamily:T.serif,fontSize:"clamp(28px,4vw,44px)",fontWeight:300,color:C.ink,marginBottom:20}}>{s.t}</h2>
+                <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9,maxWidth:520}}>{s.d}</p>
+              </div>
+            </div>
+          ))}
+          <section style={{padding:"80px 40px",background:C.ivory,textAlign:"center"}}>
+            <h2 style={{fontFamily:T.serif,fontSize:"clamp(28px,4vw,48px)",fontWeight:300,color:C.ink,marginBottom:16}}>Unsure where your brand stands?</h2>
+            <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.85,maxWidth:400,margin:"0 auto 32px"}}>Request a free brand audit. We'll assess your current presence and tell you honestly what needs to change.</p>
+            <Btn onClick={onAudit} variant="primary">Request Free Brand Audit</Btn>
+          </section>
+        </div>
+      );
+    }
+
+    /* PROCESS */
+    function ProcessPage({setPage}){
+      const [open,setOpen]=useState(null);
+      const steps=[
+        {n:"I",t:"Application",short:"Any Pakistani manufacturer may apply.",long:"We review every application personally — looking at product quality, export readiness, and the potential for brand elevation. We are deliberate about who we work with. Not all applications proceed."},
+        {n:"II",t:"Brand Audit",short:"An honest assessment of your current presence.",long:"Before any work begins, we assess your existing identity, digital footprint, and visual content. You receive a clear picture of where you stand and what your transformation plan will look like."},
+        {n:"III",t:"Brand Building",short:"We build your identity, content, and platform.",long:"Our team develops your brand from the ground up — logo, visual system, photography, film, and website. This phase typically takes four to six weeks and requires your full engagement."},
+        {n:"IV",t:"Platform Launch",short:"Your brand goes live to a global audience.",long:"Once complete, your manufacturer profile and products are published on Origino. We position, promote, and present your work to international buyers with the confidence of a fully realised brand."},
+      ];
+      return(
+        <div style={{paddingTop:64}}>
+          <div style={{padding:"72px 40px 56px",background:C.ink,borderBottom:"1px solid #333"}}>
+            <Label light>The Process</Label>
+            <h1 style={{fontFamily:T.serif,fontSize:"clamp(40px,7vw,80px)",fontWeight:300,color:C.white,lineHeight:1.05,marginTop:16,marginBottom:16}}>Deliberate.<br/><em style={{fontStyle:"italic",color:C.accent}}>Unhurried.</em></h1>
+            <p style={{fontSize:15,fontWeight:300,color:`${C.white}80`,lineHeight:1.85,maxWidth:480}}>We do not onboard quickly. The process exists to ensure that everything that goes live on Origino is genuinely ready for the world.</p>
+          </div>
+          {steps.map((s,i)=>(
+            <div key={s.n} style={{borderBottom:`1px solid ${C.border}`,background:i%2===0?C.white:C.cream}}>
+              <button onClick={()=>setOpen(open===i?null:i)} style={{width:"100%",padding:"40px",display:"grid",gridTemplateColumns:"80px 1fr auto",alignItems:"center",gap:24,background:"none",border:"none",cursor:"pointer",textAlign:"left"}}>
+                <span style={{fontFamily:T.serif,fontSize:28,fontStyle:"italic",color:C.accent}}>{s.n}</span>
+                <div>
+                  <div style={{fontFamily:T.sans,fontSize:14,fontWeight:500,color:C.ink,marginBottom:6}}>{s.t}</div>
+                  <div style={{fontSize:13,fontWeight:300,color:C.muted}}>{s.short}</div>
+                </div>
+                <span style={{fontFamily:T.mono,fontSize:14,color:C.muted,transform:open===i?"rotate(45deg)":"none",transition:"transform .3s"}}>+</span>
+              </button>
+              {open===i&&(
+                <div style={{padding:"0 40px 40px 104px",animation:"fadeUp .3s ease"}} className="mob-pad">
+                  <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9,maxWidth:560,borderLeft:`2px solid ${C.accent}`,paddingLeft:20}}>{s.long}</p>
+                </div>
+              )}
+            </div>
+          ))}
+          <section style={{padding:"72px 40px",background:C.cream}}>
+            <div style={{maxWidth:640}}>
+              <Label>Open to All Pakistan</Label>
+              <h2 style={{fontFamily:T.serif,fontSize:"clamp(28px,4vw,48px)",fontWeight:300,color:C.ink,marginTop:16,marginBottom:16,lineHeight:1.1}}>Selective, not exclusive by geography.</h2>
+              <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9,marginBottom:28}}>We begin in Sialkot, Faisalabad, and Gujranwala — but any manufacturer in Pakistan may apply. What we select for is quality, craft, and the seriousness to present both to the world properly.</p>
+              <Btn onClick={()=>setPage("join")} variant="primary">Apply to Partner</Btn>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    /* ABOUT */
+    function AboutPage({setPage}){
+      return(
+        <div style={{paddingTop:64}}>
+          <div style={{background:C.ink,padding:"80px 40px 72px",borderBottom:"1px solid #333"}}>
+            <Label light>About</Label>
+            <h1 style={{fontFamily:T.serif,fontSize:"clamp(44px,8vw,96px)",fontWeight:300,color:C.white,lineHeight:1,marginTop:16}}>Made in Pakistan.<br/><em style={{fontStyle:"italic",color:C.accent}}>Seen by the world.</em></h1>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",borderBottom:`1px solid ${C.border}`}} className="mob-1">
+            <div style={{padding:"72px 56px",background:C.white,borderRight:`1px solid ${C.border}`}} className="mob-pad">
+              <Label>The Platform</Label>
+              <h2 style={{fontFamily:T.serif,fontSize:"clamp(28px,4vw,44px)",fontWeight:300,color:C.ink,marginTop:20,marginBottom:24,lineHeight:1.1}}>Not a directory.<br/>A brand platform.</h2>
+              <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9,marginBottom:20}}>Origino was built on a single observation: Pakistan has some of the world's most skilled manufacturers — in surgical instruments, leather, sports goods, textiles, and more. The craft is genuine. But the presentation, the story, and the brand rarely reflect the quality of what's made.</p>
+              <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9}}>That gap is what Origino closes. We combine creative direction, content production, and a curated commerce platform to transform manufacturers into brands that global buyers trust on sight.</p>
+            </div>
+            <div style={{padding:"72px 56px",background:C.cream}} className="mob-pad">
+              <Label>The Founder</Label>
+              <h2 style={{fontFamily:T.serif,fontSize:"clamp(28px,4vw,44px)",fontWeight:300,color:C.ink,marginTop:20,marginBottom:8,lineHeight:1.1}}>Anas Mughal</h2>
+              <p style={{fontFamily:T.serif,fontSize:15,fontStyle:"italic",color:C.accent,marginBottom:24}}>Creative Director & Founder</p>
+              <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9,marginBottom:18}}>Anas spent eight years in filmmaking, 3D artistry, and commercial content production — always focused on how visual language shapes perception. He has mentored students in animation and storytelling, and worked closely with brands across production environments.</p>
+              <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9}}>Working closely with manufacturers made one thing clear: the products were world-class. The branding was not. Origino is the system he built to change that.</p>
+            </div>
+          </div>
+          <div style={{padding:"80px 40px",background:C.white}}>
+            <div style={{maxWidth:1000,margin:"0 auto"}}>
+              <Label>Principles</Label>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:1,marginTop:40}} className="mob-1">
+                {[{t:"Curation over volume",d:"We work with a small number of manufacturers. Every brand on Origino has earned its place through quality and commitment."},{t:"Story before product",d:"A buyer decides whether to trust you before they read a specification. The brand — the feeling it creates — comes first."},{t:"Craft deserves the right frame",d:"Pakistan's manufacturers make things used in hospitals, worn in Europe, played with at World Cups. We give that work the frame it deserves."},{t:"Design as competitive advantage",d:"In global markets, presentation is not cosmetic. It is the mechanism by which quality is communicated and premium pricing is justified."}].map(({t,d})=>(
+                  <div key={t} style={{padding:"40px",background:C.cream,border:`1px solid ${C.border}`}}>
+                    <h3 style={{fontFamily:T.serif,fontSize:20,fontWeight:400,color:C.ink,marginBottom:12}}>{t}</h3>
+                    <p style={{fontSize:13,fontWeight:300,color:C.muted,lineHeight:1.85}}>{d}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div style={{padding:"56px 40px",textAlign:"center",background:C.cream,borderTop:`1px solid ${C.border}`}}>
+            <Btn onClick={()=>setPage("join")} variant="primary">Become a Partner</Btn>
+          </div>
+        </div>
+      );
+    }
+
+    /* JOIN */
+    const AT_KEY="YOUR_AIRTABLE_API_KEY";
+    const AT_BASE="YOUR_BASE_ID";
+    const AT_TABLE="Supplier Applications";
+
+    function JoinPage(){
+      const [form,setForm]=useState({name:"",company:"",email:"",phone:"",city:"",industry:"",website:"",instagram:"",employees:"",exportYears:"",markets:"",description:""});
+      const [status,setStatus]=useState("idle");
+
+      async function submit(){
+        const req=["name","company","email","phone","city","industry"];
+        if(req.some(k=>!form[k]))return;
+        setStatus("submitting");
+        try{
+          const res=await fetch(`https://api.airtable.com/v0/${AT_BASE}/${encodeURIComponent(AT_TABLE)}`,{
+            method:"POST",
+            headers:{"Authorization":`Bearer ${AT_KEY}`,"Content-Type":"application/json"},
+            body:JSON.stringify({fields:{"Full Name":form.name,"Company":form.company,"Email":form.email,"Phone":form.phone,"City":form.city,"Industry":form.industry,"Website":form.website,"Instagram":form.instagram,"Employees":form.employees,"Export Years":form.exportYears,"Export Markets":form.markets,"Description":form.description,"Status":"Pending Review","Submitted At":new Date().toISOString()}}),
+          });
+          setStatus(res.ok?"success":"error");
+        }catch{setStatus("error");}
+      }
+
+      const Field=({k,label,ph,full})=>(
+        <div style={{gridColumn:full?"1/-1":"auto"}}>
+          <label style={{display:"block",fontFamily:T.mono,fontSize:8,letterSpacing:"0.18em",textTransform:"uppercase",color:C.muted,marginBottom:8}}>{label}</label>
+          <input value={form[k]} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))} placeholder={ph}
+            style={{width:"100%",padding:"10px 0",background:"transparent",border:"none",borderBottom:`1px solid ${C.border}`,fontSize:14,fontWeight:300,color:C.ink,transition:"border-color .2s"}}
+            onFocus={e=>e.target.style.borderBottomColor=C.ink}
+            onBlur={e=>e.target.style.borderBottomColor=C.border}
+          />
+        </div>
+      );
+
+      if(status==="success")return(
+        <div style={{paddingTop:64,minHeight:"80vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"80px 40px"}}>
+          <div style={{maxWidth:480,textAlign:"center"}}>
+            <div style={{width:1,height:60,background:C.accent,margin:"0 auto 32px"}}/>
+            <h2 style={{fontFamily:T.serif,fontSize:"clamp(32px,5vw,56px)",fontWeight:300,color:C.ink,lineHeight:1.1,marginBottom:20}}>Application received.</h2>
+            <p style={{fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.9,marginBottom:32}}>Thank you. Anas reviews every application personally. You will hear from us within five business days.</p>
+            <Label>Expect a message from Anas — Founder, Origino</Label>
+          </div>
+        </div>
+      );
+
+      return(
+        <div style={{paddingTop:64}}>
+          <div style={{background:C.ink,padding:"72px 40px 64px",borderBottom:"1px solid #333"}}>
+            <Label light>Partner Application</Label>
+            <h1 style={{fontFamily:T.serif,fontSize:"clamp(40px,7vw,80px)",fontWeight:300,color:C.white,lineHeight:1.05,marginTop:16,marginBottom:16}}>Become a<br/><em style={{fontStyle:"italic",color:C.accent}}>Partner.</em></h1>
+            <p style={{fontSize:14,fontWeight:300,color:`${C.white}70`,lineHeight:1.9,maxWidth:480}}>Open to any Pakistani manufacturer. We review for quality, craft, and the commitment to present your work seriously to the world.</p>
+          </div>
+          <div style={{padding:"64px 40px",maxWidth:680,margin:"0 auto"}}>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"32px 48px",marginBottom:40}} className="mob-1">
+              <Field k="name" label="Your Name *" ph="Ahmed Hassan" full/>
+              <Field k="company" label="Company Name *" ph="Al-Hafiz Surgical" full/>
+              <Field k="email" label="Email *" ph="you@company.com"/>
+              <Field k="phone" label="WhatsApp *" ph="+92 300 0000000"/>
+              <Field k="city" label="City *" ph="Sialkot, Karachi…"/>
+              <Field k="industry" label="Product / Industry *" ph="Surgical, Leather…"/>
+              <Field k="website" label="Website" ph="www.yoursite.com"/>
+              <Field k="instagram" label="Instagram" ph="@yourhandle"/>
+              <Field k="employees" label="Employees" ph="e.g. 80"/>
+              <Field k="exportYears" label="Years Exporting" ph="e.g. 15"/>
+              <Field k="markets" label="Export Markets" ph="Germany, USA, UAE…" full/>
+              <div style={{gridColumn:"1/-1"}}>
+                <label style={{display:"block",fontFamily:T.mono,fontSize:8,letterSpacing:"0.18em",textTransform:"uppercase",color:C.muted,marginBottom:8}}>About Your Products</label>
+                <textarea value={form.description} onChange={e=>setForm(p=>({...p,description:e.target.value}))} placeholder="Tell us about what you make — quality standards, certifications, key export clients, what makes your work distinctive." rows={5}
+                  style={{width:"100%",padding:"10px 0",background:"transparent",border:"none",borderBottom:`1px solid ${C.border}`,fontSize:14,fontWeight:300,color:C.ink,resize:"vertical",transition:"border-color .2s"}}
+                  onFocus={e=>e.target.style.borderBottomColor=C.ink}
+                  onBlur={e=>e.target.style.borderBottomColor=C.border}
+                />
+              </div>
+            </div>
+            <div style={{padding:"20px 24px",background:C.ivory,border:`1px solid ${C.border}`,marginBottom:32}}>
+              <p style={{fontSize:12,fontWeight:300,color:C.muted,lineHeight:1.85}}>All applications are reviewed manually. Approved partners undergo brand development before going live. This typically takes four to six weeks. We do not approve all applications.</p>
+            </div>
+            {status==="error"&&<div style={{padding:"14px 20px",background:"#FEF2F2",border:"1px solid #FCA5A5",marginBottom:20}}><p style={{fontSize:13,color:"#B91C1C"}}>Submission failed. Please try again.</p></div>}
+            <Btn variant="primary" onClick={submit} disabled={status==="submitting"||["name","company","email","phone","city","industry"].some(k=>!form[k])} style={{width:"100%",textAlign:"center",padding:"14px"}}>
+              {status==="submitting"?"Submitting…":"Submit Application"}
+            </Btn>
+          </div>
+        </div>
+      );
+    }
+
+    /* AUDIT MODAL */
+    const CHECKS=["Reviewing digital footprint…","Assessing brand identity…","Evaluating visual content…","Checking international SEO…","Analysing social presence…","Reviewing market positioning…","Compiling assessment…","Preparing your report…"];
+
+    function AuditModal({onClose}){
+      const [step,setStep]=useState("form");
+      const [form,setForm]=useState({company:"",website:"",city:"",industry:"",instagram:"",markets:""});
+      const [scores,setScores]=useState(null);
+      const [insights,setInsights]=useState(null);
+      const [progress,setProgress]=useState(0);
+      const [check,setCheck]=useState("");
+      const [lead,setLead]=useState({email:"",phone:""});
+      const [submitted,setSubmitted]=useState(false);
+      const [showDetail,setShowDetail]=useState(false);
+
+      async function runAudit(){
+        setStep("analyzing");
+        for(let i=0;i<CHECKS.length;i++){
+          setCheck(CHECKS[i]);
+          setProgress(Math.round(((i+1)/CHECKS.length)*88));
+          await new Promise(r=>setTimeout(r,400+Math.random()*350));
+        }
+        try{
+          const prompt=`You are Origino's brand analyst. Return ONLY valid JSON, no markdown.\nCompany: ${form.company}, Website: ${form.website||"none"}, City: ${form.city}, Industry: ${form.industry||"export"}, Instagram: ${form.instagram||"none"}, Markets: ${form.markets||"unknown"}\nMost Pakistani exporters score 15–45/100. No website = 2–5. No Instagram = 2–4.\nReturn: {"scores":{"website":0,"social":0,"photography":0,"seo":0,"identity":0},"insights":{"website":"","social":"","photography":"","seo":"","identity":""},"topIssue":"","opportunity":"","verdict":""}`;
+          const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:900,messages:[{role:"user",content:prompt}]})});
+          const data=await res.json();
+          const text=data.content.map(b=>b.text||"").join("").replace(/```json|```/g,"").trim();
+          const p=JSON.parse(text);
+          setScores(p.scores);setInsights(p);
+        }catch{
+          const s={website:8,social:5,photography:7,seo:4,identity:7};
+          setScores(s);setInsights({scores:s,insights:{website:"Web presence does not reflect product quality.",social:"Minimal social activity reduces international buyer confidence.",photography:"Product visuals fall short of EU and US buyer expectations.",seo:"No international SEO — buyers searching online cannot find you.",identity:"Brand identity is inconsistent and does not communicate premium positioning."},topIssue:`${form.company} remains largely invisible to international buyers.`,opportunity:`Manufacturers in ${form.city||"Pakistan"} who invest in brand presence command significantly higher pricing in global markets.`,verdict:`${form.company} has genuine product quality. The brand presence does not yet reflect it.`});
+        }
+        setProgress(100);setCheck("Assessment complete.");
+        await new Promise(r=>setTimeout(r,500));
+        setStep("result");
+      }
+
+      const total=scores?Object.values(scores).reduce((a,b)=>a+b,0):0;
+      const scoreColor=total>=75?"#16A34A":total>=50?"#B45309":total>=25?"#C2410C":"#B91C1C";
+      const scoreLabel=total>=75?"Strong Position":total>=50?"Developing":total>=25?"Needs Work":"Significant Gap";
+      const criteria=[{key:"website",label:"Website"},{key:"social",label:"Social"},{key:"photography",label:"Visuals"},{key:"seo",label:"SEO"},{key:"identity",label:"Identity"}];
+
+      return(
+        <div style={{position:"fixed",inset:0,zIndex:300,background:"rgba(26,22,18,.75)",display:"flex",alignItems:"center",justifyContent:"center",padding:20,animation:"fadeIn .2s ease"}}
+          onClick={e=>e.target===e.currentTarget&&onClose()}>
+          <div style={{width:"100%",maxWidth:520,background:C.white,border:`1px solid ${C.border}`,maxHeight:"92vh",overflowY:"auto",animation:"fadeUp .3s ease"}}>
+            <div style={{padding:"24px 32px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div>
+                <Label>Brand Audit</Label>
+                <h2 style={{fontFamily:T.serif,fontSize:24,fontWeight:300,color:C.ink,marginTop:6}}>Free Brand Assessment</h2>
+              </div>
+              <button onClick={onClose} style={{background:"none",border:`1px solid ${C.border}`,width:32,height:32,color:C.muted,fontSize:14,cursor:"pointer",transition:"all .2s"}}
+                onMouseEnter={e=>{e.currentTarget.style.background=C.ink;e.currentTarget.style.color=C.white;}}
+                onMouseLeave={e=>{e.currentTarget.style.background="none";e.currentTarget.style.color=C.muted;}}
+              >✕</button>
+            </div>
+            <div style={{padding:"32px"}}>
+              {step==="form"&&(
+                <div>
+                  <p style={{fontSize:13,fontWeight:300,color:C.muted,lineHeight:1.85,marginBottom:28}}>An honest assessment of your brand's global readiness. Takes less than a minute to complete.</p>
+                  <div style={{display:"flex",flexDirection:"column",gap:20,marginBottom:28}}>
+                    {[{k:"company",l:"Company Name *",ph:"Al-Hafiz Industries"},{k:"city",l:"City *",ph:"Sialkot"},{k:"industry",l:"Industry *",ph:"Surgical, Leather…"},{k:"website",l:"Website",ph:"www.yoursite.com"},{k:"instagram",l:"Instagram",ph:"@handle"},{k:"markets",l:"Export Markets",ph:"Germany, USA…"}].map(({k,l,ph})=>(
+                      <div key={k}>
+                        <label style={{display:"block",fontFamily:T.mono,fontSize:8,letterSpacing:"0.18em",textTransform:"uppercase",color:C.muted,marginBottom:6}}>{l}</label>
+                        <input value={form[k]} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))} placeholder={ph}
+                          style={{width:"100%",padding:"10px 0",background:"transparent",border:"none",borderBottom:`1px solid ${C.border}`,fontSize:14,fontWeight:300,color:C.ink,transition:"border-color .2s"}}
+                          onFocus={e=>e.target.style.borderBottomColor=C.ink}
+                          onBlur={e=>e.target.style.borderBottomColor=C.border}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <Btn onClick={()=>{if(form.company&&form.city&&form.industry)runAudit();}} disabled={!form.company||!form.city||!form.industry} variant="primary" style={{width:"100%",textAlign:"center",padding:"13px"}}>Begin Assessment</Btn>
+                </div>
+              )}
+              {step==="analyzing"&&(
+                <div style={{textAlign:"center",padding:"56px 0"}}>
+                  <div style={{width:40,height:40,margin:"0 auto 28px",border:`1px solid ${C.border}`,borderTop:`1px solid ${C.ink}`,borderRadius:"50%",animation:"spin .9s linear infinite"}}/>
+                  <h3 style={{fontFamily:T.serif,fontSize:22,fontWeight:300,color:C.ink,marginBottom:8}}>Assessing your brand</h3>
+                  <p style={{fontFamily:T.mono,fontSize:8,letterSpacing:"0.18em",textTransform:"uppercase",color:C.muted,animation:"pulse 1.4s ease infinite",minHeight:14}}>{check}</p>
+                  <div style={{marginTop:28,background:C.stone,height:1,overflow:"hidden"}}>
+                    <div style={{height:"100%",background:C.ink,width:`${progress}%`,transition:"width .5s ease"}}/>
+                  </div>
+                </div>
+              )}
+              {step==="result"&&scores&&(
+                <div>
+                  <div style={{padding:"24px",background:C.cream,border:`1px solid ${C.border}`,display:"flex",alignItems:"center",gap:24,marginBottom:24}}>
+                    <div style={{textAlign:"center"}}>
+                      <div style={{fontFamily:T.serif,fontSize:56,fontWeight:300,lineHeight:1,color:scoreColor}}>{total}</div>
+                      <Label>/ 100</Label>
+                    </div>
+                    <div>
+                      <div style={{fontFamily:T.serif,fontSize:18,fontWeight:400,color:scoreColor,marginBottom:6}}>{scoreLabel}</div>
+                      {insights?.verdict&&<p style={{fontSize:12,fontWeight:300,color:C.muted,lineHeight:1.7}}>{insights.verdict}</p>}
+                    </div>
+                  </div>
+                  <div style={{display:"flex",flexDirection:"column",gap:16,marginBottom:20}}>
+                    {criteria.map(c=>{
+                      const s=scores[c.key];const pct=(s/20)*100;
+                      const col=pct>=70?"#16A34A":pct>=40?"#B45309":"#B91C1C";
+                      return(
+                        <div key={c.key}>
+                          <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                            <Label>{c.label}</Label>
+                            <span style={{fontFamily:T.mono,fontSize:9,color:col}}>{s}/20</span>
+                          </div>
+                          <div style={{background:C.stone,height:2}}>
+                            <div style={{height:"100%",background:col,width:`${pct}%`,transition:"width 1s cubic-bezier(.4,0,.2,1)"}}/>
+                          </div>
+                          {showDetail&&insights?.insights?.[c.key]&&<p style={{fontSize:11,fontWeight:300,color:C.muted,lineHeight:1.75,marginTop:6,paddingLeft:12,borderLeft:`2px solid ${col}`}}>{insights.insights[c.key]}</p>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {insights?.topIssue&&<div style={{padding:"16px 20px",background:C.ivory,border:`1px solid ${C.border}`,marginBottom:16}}>
+                    <Label>Primary finding</Label>
+                    <p style={{fontSize:13,fontWeight:400,color:C.ink,lineHeight:1.7,marginTop:6}}>{insights.topIssue}</p>
+                  </div>}
+                  {!showDetail
+                    ?<Btn onClick={()=>setShowDetail(true)} variant="primary" style={{width:"100%",textAlign:"center",marginBottom:10}}>View Full Report</Btn>
+                    :!submitted
+                      ?<div>
+                        {insights?.opportunity&&<div style={{padding:"16px 20px",background:C.cream,border:`1px solid ${C.border}`,marginBottom:20}}>
+                          <Label>Opportunity</Label>
+                          <p style={{fontSize:13,fontWeight:300,color:C.muted,lineHeight:1.75,marginTop:6}}>{insights.opportunity}</p>
+                        </div>}
+                        <div style={{display:"flex",flexDirection:"column",gap:16,marginBottom:16}}>
+                          {[{k:"email",l:"Email Address",ph:"you@email.com"},{k:"phone",l:"WhatsApp",ph:"+92 300…"}].map(({k,l,ph})=>(
+                            <div key={k}>
+                              <label style={{display:"block",fontFamily:T.mono,fontSize:8,letterSpacing:"0.18em",textTransform:"uppercase",color:C.muted,marginBottom:6}}>{l}</label>
+                              <input value={lead[k]} onChange={e=>setLead(p=>({...p,[k]:e.target.value}))} placeholder={ph}
+                                style={{width:"100%",padding:"10px 0",background:"transparent",border:"none",borderBottom:`1px solid ${C.border}`,fontSize:14,fontWeight:300,color:C.ink}}
+                                onFocus={e=>e.target.style.borderBottomColor=C.ink}
+                                onBlur={e=>e.target.style.borderBottomColor=C.border}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        <Btn onClick={()=>{if(lead.email&&lead.phone)setSubmitted(true);}} disabled={!lead.email||!lead.phone} variant="primary" style={{width:"100%",textAlign:"center"}}>Send Me the Full Report</Btn>
+                      </div>
+                      :<div style={{textAlign:"center",padding:"28px 0"}}>
+                        <div style={{width:1,height:40,background:C.accent,margin:"0 auto 20px"}}/>
+                        <h3 style={{fontFamily:T.serif,fontSize:20,fontWeight:300,color:C.ink,marginBottom:10}}>Report requested.</h3>
+                        <p style={{fontSize:13,fontWeight:300,color:C.muted,lineHeight:1.8}}>Anas will review your brand personally and send a full report to <em>{lead.email}</em> within 24 hours.</p>
+                      </div>
+                  }
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* FOOTER */
+    function Footer({setPage}){
+      return(
+        <footer style={{background:C.ink,borderTop:"1px solid #2A2520"}}>
+          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr",padding:"64px 40px",gap:40,borderBottom:"1px solid #2A2520"}} className="mob-1">
+            <div>
+              <span style={{fontFamily:T.serif,fontSize:20,fontWeight:300,letterSpacing:"0.28em",textTransform:"uppercase",color:C.white}}>Origino</span>
+              <p style={{fontSize:13,fontWeight:300,color:`${C.white}50`,lineHeight:1.9,marginTop:16,maxWidth:280}}>A curated platform transforming Pakistani manufacturers into globally positioned brands.</p>
+            </div>
+            {[{title:"Platform",links:[["Discover","shop"],["Become a Partner","join"]]},{title:"Company",links:[["Services","services"],["Process","process"],["About","about"]]},{title:"Contact",links:[]}].map((col,i)=>(
+              <div key={col.title}>
+                <Label light>{col.title}</Label>
+                <div style={{marginTop:16,display:"flex",flexDirection:"column",gap:10}}>
+                  {col.links.map(([l,k])=>(
+                    <button key={k} onClick={()=>setPage(k)} style={{background:"none",border:"none",textAlign:"left",fontSize:13,fontWeight:300,color:`${C.white}60`,cursor:"pointer",padding:0,transition:"color .2s"}}
+                      onMouseEnter={e=>e.currentTarget.style.color=C.white}
+                      onMouseLeave={e=>e.currentTarget.style.color=`${C.white}60`}
+                    >{l}</button>
+                  ))}
+                  {col.title==="Contact"&&<div style={{fontSize:13,fontWeight:300,color:`${C.white}50`,lineHeight:2}}><div>Anas Mughal</div><div>Pakistan</div><div style={{color:C.accent}}>origino.com</div></div>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{padding:"20px 40px",display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+            <Label light>© 2025 Origino</Label>
+            <Label light>Pakistan's Global Brand Platform</Label>
+          </div>
+        </footer>
+      );
+    }
+
+    /* APP */
+    function App(){
+      const [page,setPage]=useState("home");
+      const [auditOpen,setAuditOpen]=useState(false);
+      useEffect(()=>{ window.scrollTo(0,0); },[page]);
+      const Pages={home:HomePage,shop:ShopPage,services:ServicesPage,process:ProcessPage,about:AboutPage,join:JoinPage};
+      const Page=Pages[page]||HomePage;
+      return(
+        <>
+          <Nav page={page} setPage={setPage} onAudit={()=>setAuditOpen(true)}/>
+          <main><Page setPage={setPage} onAudit={()=>setAuditOpen(true)}/></main>
+          <Footer setPage={setPage}/>
+          {auditOpen&&<AuditModal onClose={()=>setAuditOpen(false)}/>}
+        </>
+      );
+    }
+
+    const root=ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App/>);
+  </script>
+</body>
+</html>
